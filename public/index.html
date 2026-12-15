@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoalMakers – Volunteer for the Global Goals</title>
+  <meta name="description" content="Match your skills and free time with projects advancing the UN Sustainable Development Goals. Track tasks and earn verified contribution certificates.">
+  <meta name="theme-color" content="#0a7d5a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a7d5a'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EG%3C/text%3E%3C/svg%3E">
+  <style>
+:root {
+  --bg: #f5f7fa; --card: #fff; --ink: #1b2430; --muted: #66707d; --line: #e1e6ec;
+  --brand: #0a7d5a; --brand-d: #066247; --accent: #19486a;
+  --danger: #c5192d; --warn: #b7791f; --radius: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
+h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: .75rem 1.25rem; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.brand { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: var(--brand-d); }
+nav { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+nav a { text-decoration: none; padding: .35rem .7rem; border-radius: 8px; color: var(--ink); }
+nav a:hover { background: var(--bg); }
+main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: .85rem; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.grid .card { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.row.between { justify-content: space-between; }
+.stack > * + * { margin-top: .75rem; }
+.two { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+
+.hero { background: linear-gradient(135deg, #0a7d5a, #19486a); color: #fff; border-radius: 16px; padding: 2rem 1.5rem; margin-bottom: 1.25rem; }
+.hero p { max-width: 640px; opacity: .92; }
+.stats { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1rem; }
+.stats b { display: block; font-size: 1.6rem; }
+
+.btn { display: inline-block; border: 1px solid var(--brand); background: var(--brand); color: #fff; padding: .5rem 1rem; border-radius: 8px;
+  font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--brand-d); }
+.btn.secondary { background: #fff; color: var(--brand); }
+.btn.secondary:hover { background: #eef8f4; }
+.btn.danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+.btn.sm { padding: .25rem .6rem; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .2rem; }
+input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
+  width: 100%; padding: .5rem .65rem; border: 1px solid #c9d1db; border-radius: 8px; font: inherit; background: #fff; }
+textarea { min-height: 90px; resize: vertical; }
+input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible { outline: 3px solid #9bd3bf; outline-offset: 1px; }
+.check { display: flex; align-items: center; gap: .4rem; font-weight: 500; }
+.check input { width: auto; }
+
+.badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; color: #fff; }
+.tag { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; background: #eef1f5; color: #3a4654; margin: 0 .25rem .25rem 0; }
+.tag.req { background: #dff3ea; color: #0a5d43; } .tag.miss { background: #fde8e8; color: #9b1c1c; }
+.status { padding: .1rem .55rem; border-radius: 6px; font-size: .78rem; font-weight: 700; background: #eef1f5; }
+.status.accepted, .status.done { background: #dff3ea; color: #0a5d43; }
+.status.pending, .status.in_progress { background: #fff3d6; color: #8a5a00; }
+.status.declined { background: #fde8e8; color: #9b1c1c; }
+
+.chips { display: flex; gap: .4rem; flex-wrap: wrap; margin: .75rem 0; }
+.chip { border: 2px solid transparent; border-radius: 999px; padding: .15rem .65rem; font-size: .8rem; font-weight: 700; color: #fff; cursor: pointer; opacity: .55; }
+.chip.on, .chip:hover { opacity: 1; }
+.chip.all { background: #3a4654; }
+
+.score { font-weight: 800; font-size: 1.3rem; }
+.meter { height: 8px; background: #e8ecf1; border-radius: 99px; overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--brand); }
+.breakdown { display: grid; grid-template-columns: 90px 1fr 40px; gap: .3rem .6rem; align-items: center; font-size: .85rem; }
+
+.tabs { display: flex; gap: .25rem; border-bottom: 2px solid var(--line); margin-bottom: 1rem; flex-wrap: wrap; }
+.tabs button { background: none; border: 0; padding: .55rem .9rem; font: inherit; font-weight: 600; cursor: pointer; color: var(--muted);
+  border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs button.on { color: var(--brand); border-color: var(--brand); }
+
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: .5rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .8rem; text-transform: uppercase; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+
+.skillgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .4rem .75rem; }
+.skillgrid .it { display: flex; gap: .4rem; align-items: center; }
+.skillgrid select { width: auto; padding: .15rem .3rem; font-size: .8rem; }
+
+.slots { overflow-x: auto; user-select: none; }
+.slots table { width: auto; border-collapse: separate; border-spacing: 2px; }
+.slots td, .slots th { padding: 0; border: 0; text-align: center; }
+.slots th { font-size: .65rem; min-width: 18px; }
+.slots th.day { text-align: left; padding-right: .5rem; font-size: .8rem; text-transform: none; color: var(--ink); }
+.slots td.c { width: 18px; height: 22px; background: #e8ecf1; border-radius: 3px; cursor: pointer; }
+.slots td.c.on { background: var(--brand); }
+
+.toast { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%) translateY(150%); background: #1b2430; color: #fff;
+  padding: .65rem 1.1rem; border-radius: 10px; transition: transform .25s; z-index: 20; max-width: 90vw; }
+.toast.show { transform: translateX(-50%) translateY(0); } .toast.err { background: var(--danger); }
+.error { color: var(--danger); font-weight: 600; }
+
+/* ---- Site chrome ---- */
+.logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 800; margin-right: .3rem; }
+.brand { display: inline-flex; align-items: center; }
+nav a.active { color: var(--brand); font-weight: 700; }
+nav a.btn { color: #fff; } nav a.btn:hover { background: var(--brand-d); }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; margin-left: .4rem; }
+.bell-wrap { position: relative; display: inline-block; }
+.bell { position: relative; background: none; border: 0; font-size: 1.25rem; cursor: pointer; padding: .2rem .4rem; border-radius: 8px; }
+.bell:hover { background: var(--bg); }
+.bell-n { position: absolute; top: -2px; right: -4px; background: var(--danger); color: #fff; font-size: .68rem; font-weight: 700; min-width: 17px; height: 17px; line-height: 17px; border-radius: 99px; text-align: center; padding: 0 3px; }
+.bell-pop { position: absolute; right: 0; top: 2.4rem; width: min(360px, 90vw); max-height: 420px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(20,30,45,.2); z-index: 40; }
+.bell-head { display: flex; justify-content: space-between; align-items: center; padding: .7rem .9rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; }
+.bell-foot { padding: .7rem .9rem; font-size: .85rem; position: sticky; bottom: 0; background: #f7f9fb; border-top: 1px solid var(--line); }
+select[data-act=status] { width: auto; }
+.submit-box { margin-top: .6rem; border: 1px dashed #c9d1db; border-radius: 8px; padding: .5rem .75rem; background: #fafbfc; }
+.or { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .8rem; margin: .4rem 0; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.oauth-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.oauth-btn { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .4rem; background: #fff; border: 1px solid #c9d1db; border-radius: 8px; font: inherit; font-weight: 600; font-size: .85rem; cursor: pointer; }
+.oauth-btn:hover { background: var(--bg); }
+@media (max-width: 420px) { .oauth-row { grid-template-columns: 1fr; } }
+.req-star { color: var(--danger); font-weight: 700; font-size: .8rem; }
+.submit-box summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent); }
+.linkbtn { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: .82rem; } .linkbtn:disabled { color: var(--muted); cursor: default; }
+nav a.nitem { display: block; padding: .7rem .9rem; border-bottom: 1px solid var(--line); border-radius: 0; font-size: .88rem; }
+nav a.nitem small { display: block; color: var(--muted); margin-top: .15rem; } nav a.nitem.unread { background: #eef8f4; font-weight: 600; }
+@media (max-width: 760px) { .bell-pop { position: fixed; left: .5rem; right: .5rem; top: 4rem; width: auto; } }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; font-size: 1.2rem; padding: .2rem .6rem; cursor: pointer; }
+@media (max-width: 760px) {
+  .menu-btn { display: block; } nav { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-top: .5rem; }
+  .nav-open nav { display: flex; } nav a { padding: .6rem .7rem; } .topbar { gap: .5rem; }
+}
+.site-footer { background: #101c28; color: #c9d3de; margin-top: 3rem; padding: 2.5rem 1.25rem 1.25rem; text-align: left; }
+.site-footer .brand { color: #fff; } .site-footer .muted { color: #8fa0b2; }
+.foot-grid { max-width: 1100px; margin: 0 auto; display: grid; gap: 2rem; grid-template-columns: 2fr 1fr 1fr 1fr; }
+@media (max-width: 720px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+.foot-grid h4 { margin: 0 0 .6rem; color: #fff; font-size: .9rem; } .foot-grid a:not(.brand) { display: block; color: #c9d3de; text-decoration: none; padding: .15rem 0; font-size: .9rem; }
+.foot-grid a:hover { color: #fff; text-decoration: underline; }
+.foot-base { max-width: 1100px; margin: 2rem auto 0; padding-top: 1rem; border-top: 1px solid #25384b; font-size: .8rem; color: #8fa0b2; }
+
+/* ---- Landing ---- */
+main:has(.hero2) { max-width: none; padding: 0 0 1rem; }
+.hero2 { background: radial-gradient(1200px 400px at 80% -10%, #1d6fa5 0%, transparent 60%), linear-gradient(135deg, #07604a, #19486a); color: #fff; padding: 4.5rem 1.25rem 3.5rem; }
+.hero-in { max-width: 1100px; margin: 0 auto; }
+.hero2 h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.02em; margin: 1rem 0; }
+.hero2 p { max-width: 620px; font-size: 1.15rem; opacity: .93; }
+.pill { display: inline-block; background: rgba(255,255,255,.15); padding: .3rem .8rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.hero-cta { margin: 1.5rem 0 2.5rem; }
+.btn-lg { padding: .8rem 1.5rem; font-size: 1.05rem; border-radius: 10px; }
+.btn.light { background: #fff; color: var(--brand-d); border-color: #fff; } .btn.light:hover { background: #eaf6f1; }
+.btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); } .btn.ghost:hover { background: rgba(255,255,255,.12); }
+.stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 760px; }
+.stat-strip b { display: block; font-size: 2rem; } .stat-strip span { opacity: .85; font-size: .9rem; }
+@media (max-width: 600px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+.section { max-width: 1100px; margin: 0 auto; padding: 3rem 1rem 0; }
+.sec-head { margin-bottom: 1.25rem; } .sec-head h2 { font-size: 1.7rem; }
+.steps { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+.step-n { font-size: 1.8rem; margin-bottom: .4rem; }
+.sdg-grid { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sdg-tile { color: #fff; text-decoration: none; border-radius: 10px; padding: .8rem; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .15s, box-shadow .15s; }
+.sdg-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,.2); }
+.sdg-tile small { opacity: .9; font-size: .72rem; }
+.sdg-tile b { font-size: 1.6rem; line-height: 1; } .sdg-tile span { font-size: .78rem; font-weight: 700; line-height: 1.2; }
+.pcard.best { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; }
+.rec-flag { font-size: .8rem; font-weight: 700; color: var(--brand-d); }
+.pcard { transition: box-shadow .15s, transform .15s; } .pcard:hover { box-shadow: 0 8px 22px rgba(20,30,45,.12); transform: translateY(-2px); }
+.features { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.feat { display: flex; gap: .8rem; align-items: flex-start; } .feat h3 { margin-bottom: .2rem; } .feat p { margin: 0; }
+.feat-i { font-size: 1.6rem; background: #e5f4ee; border-radius: 12px; width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+.cta-band { max-width: 1100px; margin: 3.5rem 1rem 0; background: linear-gradient(135deg, #07604a, #19486a); color: #fff; text-align: center; padding: 2.5rem 1rem; border-radius: 18px; }
+@media (min-width: 1132px) { .cta-band { margin-left: auto; margin-right: auto; } }
+.cta-band p { opacity: .9; }
+.page-head { margin-bottom: 1rem; } .empty { text-align: center; grid-column: 1/-1; }
+
+/* ---- Auth split ---- */
+.auth { display: grid; grid-template-columns: 1fr 1fr; max-width: 900px; margin: 2rem auto; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(20,30,45,.12); background: var(--card); }
+.auth-side { background: linear-gradient(160deg, #07604a, #19486a); color: #fff; padding: 2.5rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+.auth-side ul { list-style: none; padding: 0; margin: 1rem 0 0; } .auth-side li { margin: .7rem 0; opacity: .95; }
+.auth-form { border: 0; margin: 0; border-radius: 0; padding: 2.5rem 2rem; }
+@media (max-width: 720px) { .auth { grid-template-columns: 1fr; } .auth-side { padding: 1.5rem; } }
+
+/* React toasts (top-right stack) */
+.rt-wrap { position: fixed; top: 4.5rem; right: 1rem; display: flex; flex-direction: column; gap: .6rem; z-index: 50; width: min(360px, calc(100vw - 2rem)); }
+.rt { position: relative; overflow: hidden; display: flex; align-items: center; gap: .7rem; padding: .8rem .9rem; background: #fff; border-radius: 10px;
+  border-left: 5px solid var(--accent); box-shadow: 0 8px 24px rgba(20, 30, 45, .18); animation: rt-in .25s ease-out; }
+.rt-success { border-color: var(--brand); } .rt-error { border-color: var(--danger); }
+.rt-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .85rem; background: var(--accent); }
+.rt-success .rt-icon { background: var(--brand); } .rt-error .rt-icon { background: var(--danger); }
+.rt-msg { flex: 1; font-weight: 600; font-size: .92rem; }
+.rt-x { flex: none; border: 0; background: none; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--muted); }
+.rt-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: currentColor; opacity: .35; transform-origin: left; animation: rt-bar linear forwards; }
+.rt-success .rt-bar { color: var(--brand); } .rt-error .rt-bar { color: var(--danger); }
+@keyframes rt-in { from { transform: translateX(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rt-bar { to { transform: scaleX(0); } }
+
+/* Certificate */
+.cert { background: #fff; border: 10px double var(--accent); padding: 3rem 2rem; text-align: center; max-width: 820px; margin: 1rem auto; position: relative; }
+.cert .sdgbar { height: 10px; margin: 0 auto 1.5rem; width: 60%; border-radius: 99px; }
+.cert h1 { font-size: 2.2rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.cert .name { font-size: 2.2rem; font-family: Georgia, serif; border-bottom: 2px solid var(--line); display: inline-block; padding: 0 1.5rem .25rem; margin: .5rem 0 1rem; }
+.cert .code { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; color: var(--muted); }
+.cert .sig { display: flex; justify-content: space-around; margin-top: 2.5rem; font-size: .9rem; }
+.cert .sig div { border-top: 1px solid #999; padding-top: .3rem; min-width: 180px; }
+
+@media print {
+  body { background: #fff; } .no-print { display: none !important; } main { padding: 0; max-width: none; }
+  .cert { margin: 0; border-width: 12px; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <a href="#/" class="brand"><span class="logo">G</span> GoalMakers</a>
+    <button id="menu" class="menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <nav id="nav"></nav>
+  </header>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="react-toasts" class="no-print"></div>
+  <main id="app"></main>
+  <footer class="site-footer no-print">
+    <div class="foot-grid">
+      <div><a href="#/" class="brand"><span class="logo">G</span> GoalMakers</a>
+        <p class="muted small">Connecting skilled volunteers with projects that advance the UN Sustainable Development Goals.</p></div>
+      <div><h4>Volunteers</h4><a href="#/projects">Browse projects</a><a href="#/register">Create a profile</a><a href="#/dashboard">My matches</a></div>
+      <div><h4>Organizations</h4><a href="#/register">Post a project</a><a href="#/dashboard">Manage teams</a><a href="#/verify">Verify a certificate</a></div>
+      <div><h4>Learn</h4><a href="https://sdgs.un.org/goals" target="_blank" rel="noopener">The 17 SDGs ↗</a><a href="https://www.unv.org" target="_blank" rel="noopener">UN Volunteers ↗</a></div>
+    </div>
+    <div class="foot-base">© 2026 GoalMakers · Volunteer hours are verified by project organizers.</div>
+  </footer>
+
+  <!-- React 18 (served locally from node_modules, no build step) -->
+  <script src="/vendor/react/umd/react.development.js"></script>
+  <script src="/vendor/react-dom/umd/react-dom.development.js"></script>
+  <script>
+  /* React toast component: window.ReactToast.show(message, 'success' | 'error' | 'info', durationMs) */
+  (function () {
+    const { createElement: h, useState, useEffect, useCallback } = React;
+    const ICONS = { success: '✓', error: '!', info: 'i' };
+    let push = () => {};
+
+    function Toast({ t, onClose }) {
+      useEffect(() => { const id = setTimeout(() => onClose(t.id), t.duration); return () => clearTimeout(id); }, [t.id]);
+      return h('div', { className: 'rt rt-' + t.type, role: t.type === 'error' ? 'alert' : 'status' },
+        h('span', { className: 'rt-icon' }, ICONS[t.type]),
+        h('span', { className: 'rt-msg' }, t.message),
+        h('button', { className: 'rt-x', 'aria-label': 'Dismiss', onClick: () => onClose(t.id) }, '×'),
+        h('i', { className: 'rt-bar', style: { animationDuration: t.duration + 'ms' } }));
+    }
+
+    function ToastHost() {
+      const [list, setList] = useState([]);
+      const close = useCallback(id => setList(l => l.filter(x => x.id !== id)), []);
+      useEffect(() => { push = t => setList(l => [...l.slice(-3), t]); }, []);
+      return h('div', { className: 'rt-wrap' }, list.map(t => h(Toast, { key: t.id, t, onClose: close })));
+    }
+
+    let n = 0;
+    ReactDOM.createRoot(document.getElementById('react-toasts')).render(h(ToastHost));
+    window.ReactToast = { show: (message, type = 'info', duration = 3500) => push({ id: ++n, message, type, duration }) };
+  })();
+  </script>
+  <script>
+/* GoalMakers frontend – vanilla JS single-page app with hash routing. */
+'use strict';
+
+// ---------- state & helpers ----------
+const S = { token: localStorage.getItem('token'), user: JSON.parse(localStorage.getItem('user') || 'null'), meta: null };
+const $app = document.getElementById('app');
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const LEVELS = { 1: 'Beginner', 2: 'Intermediate', 3: 'Expert' };
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const fmtDate = s => new Date(s.includes('T') || s.includes('Z') ? s : s.replace(' ', 'T') + 'Z').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+const hrs = n => (Math.round(n * 10) / 10) + ' h';
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && S.token) { logout(false); }
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.className = 'toast'), 3000);
+}
+const run = async fn => { try { return await fn(); } catch (e) { toast(e.message, true); } };
+
+function setAuth(token, user) {
+  S.token = token; S.user = user;
+  token ? (localStorage.setItem('token', token), localStorage.setItem('user', JSON.stringify(user)))
+    : (localStorage.removeItem('token'), localStorage.removeItem('user'));
+  renderNav(); startNotifs();
+}
+function logout(callApi = true) {
+  if (callApi) api('/auth/logout', 'POST').catch(() => {});
+  setAuth(null, null); location.hash = '#/login';
+  ReactToast.show(callApi ? 'Logged out successfully. See you soon!' : 'Your session expired. Please log in again.', callApi ? 'success' : 'info', 4000);
+}
+
+function renderNav() {
+  const u = S.user;
+  $('#nav').innerHTML = `<a href="#/projects">Browse projects</a><a href="#/verify">Verify certificate</a>` + (u
+    ? `<a href="#/dashboard">Dashboard</a>${u.role === 'volunteer' ? '<a href="#/profile">My profile</a>' : '<a href="#/project-new">New project</a>'}
+       <span class="bell-wrap"><button id="bell" class="bell" aria-label="Notifications" aria-expanded="false">🔔<span class="bell-n" hidden></span></button>
+         <div id="bell-pop" class="bell-pop" hidden></div></span>
+       <span class="avatar" title="${esc(u.name)}">${esc(u.name.trim()[0].toUpperCase())}</span><a href="#" id="logout">Log out</a>`
+    : `<a href="#/login">Log in</a><a class="btn sm" href="#/register">Get started</a>`);
+  const lo = $('#logout'); if (lo) lo.onclick = e => { e.preventDefault(); logout(); };
+  markNav(); drawBell();
+}
+function markNav() {
+  const cur = location.hash.split('?')[0] || '#/';
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === cur));
+}
+// ---------- notifications (bell) ----------
+const N = { items: [], unread: 0, lastId: null, timer: null, email: 1 };
+const timeAgo = s => { const d = (Date.now() - new Date(s.replace(' ', 'T') + 'Z')) / 1000;
+  return d < 60 ? 'just now' : d < 3600 ? Math.floor(d / 60) + ' min ago' : d < 86400 ? Math.floor(d / 3600) + ' h ago' : Math.floor(d / 86400) + ' d ago'; };
+
+function drawBell() {
+  const b = $('#bell'); if (!b) return;
+  const n = $('.bell-n', b); n.hidden = !N.unread; n.textContent = N.unread > 9 ? '9+' : N.unread;
+  $('#bell-pop').innerHTML = `<div class="bell-head"><strong>Notifications</strong><button id="mark-all" class="linkbtn" ${N.unread ? '' : 'disabled'}>Mark all read</button></div>` +
+    (N.items.length ? N.items.map(i => `<a href="${esc(i.link || '#')}" class="nitem ${i.is_read ? '' : 'unread'}" data-id="${i.id}">${esc(i.message)}<small>${timeAgo(i.created_at)}</small></a>`).join('')
+      : '<p class="muted small" style="padding:1rem;margin:0">Nothing yet. Updates about your applications and tasks will appear here.</p>') +
+    `<label class="bell-foot check"><input type="checkbox" id="email-pref" ${N.email ? 'checked' : ''}> Also email me these updates</label>`;
+}
+async function loadNotifs() {
+  if (!S.user) return;
+  try {
+    const d = await api('/notifications');
+    if (N.lastId === null) { if (d.unread) ReactToast.show(`🔔 You have ${d.unread} unread notification${d.unread > 1 ? 's' : ''}`, 'info', 5000); }
+    else d.items.filter(i => !i.is_read && i.id > N.lastId).slice(0, 2).forEach(i => ReactToast.show(i.message, 'info', 6000));
+    N.lastId = d.items.length ? Math.max(...d.items.map(i => i.id)) : 0;
+    N.items = d.items; N.unread = d.unread; N.email = d.email_notify; drawBell();
+  } catch (e) { /* offline or logged out: ignore */ }
+}
+function startNotifs() {
+  clearInterval(N.timer); N.lastId = null; N.items = []; N.unread = 0;
+  if (S.user) { loadNotifs(); N.timer = setInterval(loadNotifs, 20000); }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-remind]'); if (!b) return;
+  b.disabled = true;
+  try { await api(`/applications/${b.dataset.remind}/remind`, 'POST'); ReactToast.show('Reminder sent to the organizer (bell + email)', 'success'); b.textContent = 'Reminder sent'; }
+  catch (err) { ReactToast.show(err.message, 'error', 5000); b.disabled = false; }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'email-pref') return;
+  N.email = e.target.checked ? 1 : 0;
+  try { await api('/me/preferences', 'PUT', { email_notify: e.target.checked }); ReactToast.show(e.target.checked ? 'Email notifications on' : 'Email notifications off', 'info', 2500); }
+  catch (err) { ReactToast.show(err.message, 'error'); }
+});
+document.addEventListener('click', async e => {
+  const pop = $('#bell-pop'); if (!pop) return;
+  if (e.target.closest('#bell')) { pop.hidden = !pop.hidden; $('#bell').setAttribute('aria-expanded', !pop.hidden); if (!pop.hidden) loadNotifs(); return; }
+  if (e.target.closest('#mark-all')) { await api('/notifications/read', 'POST', {}); return loadNotifs(); }
+  const it = e.target.closest('.nitem');
+  if (it) { await api('/notifications/read', 'POST', { id: +it.dataset.id }).catch(() => {}); pop.hidden = true; loadNotifs(); return; }
+  if (!e.target.closest('#bell-pop')) pop.hidden = true;
+});
+$('#menu').onclick = () => { const o = document.body.classList.toggle('nav-open'); $('#menu').setAttribute('aria-expanded', o); };
+
+const sdgBadge = p => `<span class="badge" style="background:${esc(p.sdg_color)}">SDG ${p.sdg_id ?? ''} ${esc(p.sdg_name || '')}</span>`;
+const statusTag = s => `<span class="status ${esc(s)}">${esc(s.replace('_', ' '))}</span>`;
+const skillTags = list => list.map(s => `<span class="tag ${s.importance === 2 ? 'req' : ''}">${esc(s.name)}</span>`).join('');
+
+function matchBox(m) {
+  const bar = (label, v) => `<span>${label}</span><div class="meter"><i style="width:${v}%"></i></div><span>${v}%</span>`;
+  return `<div class="card"><div class="row between"><h3>Your match</h3><span class="score">${m.score}%</span></div>
+    <div class="breakdown">${bar('Skills', m.breakdown.skills)}${bar('Availability', m.breakdown.availability)}${bar('Location', m.breakdown.location)}</div>
+    <p class="small">${m.matched.map(n => `<span class="tag req">✓ ${esc(n)}</span>`).join('')}${m.missing.map(n => `<span class="tag miss">✗ ${esc(n)}</span>`).join('')}</p></div>`;
+}
+const scorePill = m => `<span class="score" title="Skills ${m.breakdown.skills}% · Availability ${m.breakdown.availability}% · Location ${m.breakdown.location}%">${m.score}%</span>`;
+
+// ---------- weekly availability grid ----------
+// Returns { el, get() } – click/drag cells to toggle hours; get() converts to [{day,start_hour,end_hour}].
+function slotGrid(slots = []) {
+  const on = Array.from({ length: 7 }, () => Array(24).fill(false));
+  slots.forEach(s => { for (let h = s.start_hour; h < s.end_hour; h++) on[s.day][h] = true; });
+  const el = document.createElement('div'); el.className = 'slots';
+  el.innerHTML = `<table><tr><th></th>${Array.from({ length: 24 }, (_, h) => `<th>${h}</th>`).join('')}</tr>` +
+    DAYS.map((d, di) => `<tr><th class="day">${d}</th>${Array.from({ length: 24 }, (_, h) =>
+      `<td class="c ${on[di][h] ? 'on' : ''}" data-d="${di}" data-h="${h}"></td>`).join('')}</tr>`).join('') + '</table>';
+  let paint = null;
+  const apply = td => { const d = +td.dataset.d, h = +td.dataset.h; on[d][h] = paint; td.classList.toggle('on', paint); };
+  el.addEventListener('mousedown', e => { const td = e.target.closest('td.c'); if (!td) return; paint = !on[+td.dataset.d][+td.dataset.h]; apply(td); e.preventDefault(); });
+  el.addEventListener('mouseover', e => { const td = e.target.closest('td.c'); if (td && paint !== null) apply(td); });
+  document.addEventListener('mouseup', () => (paint = null));
+  return {
+    el,
+    get() {
+      const out = [];
+      on.forEach((row, day) => { let h = 0; while (h < 24) { if (!row[h]) { h++; continue; } let e = h; while (e < 24 && row[e]) e++; out.push({ day, start_hour: h, end_hour: e }); h = e; } });
+      return out;
+    },
+  };
+}
+
+// ---------- skill picker ----------
+function skillPicker(selected, withLevel, importanceMode) {
+  const by = {};
+  S.meta.skills.forEach(s => (by[s.category] ||= []).push(s));
+  const cur = new Map(selected.map(s => [s.skill_id, s.level || s.importance || 2]));
+  const opts = importanceMode ? [[2, 'Required'], [1, 'Nice to have']] : Object.entries(LEVELS).map(([k, v]) => [+k, v]);
+  const el = document.createElement('div');
+  el.innerHTML = Object.entries(by).map(([cat, list]) => `<h3 class="small muted" style="margin-top:.8rem">${esc(cat)}</h3><div class="skillgrid">` +
+    list.map(s => `<div class="it"><label class="check"><input type="checkbox" data-id="${s.id}" ${cur.has(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>
+      ${withLevel ? `<select data-lv="${s.id}">${opts.map(([v, l]) => `<option value="${v}" ${(cur.get(s.id) || 2) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>`).join('') + '</div>').join('');
+  return {
+    el,
+    get() {
+      return $$('input[type=checkbox]:checked', el).map(c => {
+        const v = +$(`[data-lv="${c.dataset.id}"]`, el)?.value || 2;
+        return importanceMode ? { skill_id: +c.dataset.id, importance: v } : { skill_id: +c.dataset.id, level: v };
+      });
+    },
+  };
+}
+
+// ---------- router ----------
+const routes = [
+  [/^\/oauth$/, viewOAuth], [/^\/?$/, viewLanding], [/^\/projects$/, viewHome], [/^\/login$/, viewLogin], [/^\/register$/, viewRegister],
+  [/^\/dashboard$/, viewDashboard], [/^\/profile$/, viewProfile],
+  [/^\/project-new$/, () => viewProjectForm()], [/^\/project-edit\/(\d+)$/, id => viewProjectForm(id)],
+  [/^\/project\/(\d+)$/, viewProject], [/^\/certificate\/([\w-]+)$/, viewCertificate], [/^\/verify$/, viewVerify],
+];
+
+async function route() {
+  const [path, qs] = (location.hash.slice(1) || '/').split('?');
+  S.query = new URLSearchParams(qs || '');
+  document.body.classList.remove('nav-open'); markNav();
+  for (const [re, fn] of routes) {
+    const m = re.exec(path);
+    if (m) {
+      $app.innerHTML = '<p class="muted">Loading…</p>';
+      try { await fn(...m.slice(1)); } catch (e) { $app.innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p><a href="#/">Back home</a></div>`; }
+      window.scrollTo(0, 0);
+      return;
+    }
+  }
+  $app.innerHTML = '<div class="card">Page not found.</div>';
+}
+const needLogin = role => {
+  if (!S.user) { location.hash = '#/login'; throw new Error('Please log in.'); }
+  if (role && S.user.role !== role) throw new Error(`This page is for ${role}s.`);
+};
+
+// ---------- views ----------
+// ----- landing page -----
+// Project card. If p.match is present (volunteer logged in) it shows the match score and which of
+// the volunteer's skills fit, instead of the plain skill list.
+const projectCard = p => {
+  const m = p.match, best = m && m.matched.length && m.score >= 60;
+  return `<div class="card pcard ${best ? 'best' : ''}"><div class="row between">${sdgBadge(p)}${m ? scorePill(m) : ''}</div>
+  ${best ? '<span class="rec-flag">⭐ Great match for your skills</span>' : ''}
+  <h3><a href="#/project/${p.id}">${esc(p.title)}</a></h3>
+  <div class="muted small">${esc(p.organization)} · ${p.remote ? 'Remote' : 'On-site'}${p.country ? ' · ' + esc(p.country) : ''} · ${p.hours_per_week} h/week</div>
+  <p>${esc(p.description.slice(0, 140))}${p.description.length > 140 ? '…' : ''}</p>
+  <div>${m ? m.matched.map(n => `<span class="tag req">✓ ${esc(n)}</span>`).join('') + m.missing.map(n => `<span class="tag miss">${esc(n)}</span>`).join('') : skillTags(p.skills)}</div>
+  ${p.application_status ? `<span class="status ${p.application_status}">${{ pending: '⏳ Application pending', accepted: '✔ Accepted – you\'re on the team', declined: '✗ Application declined' }[p.application_status]}</span>` : ''}</div>`;
+};
+// Ranked recommendations for the logged-in volunteer (empty list for everyone else).
+const getRecs = async () => (S.user && S.user.role === 'volunteer' ? api('/matches/projects').catch(() => []) : []);
+// Only projects that share at least one of the volunteer's skills count as recommendations.
+const onlyRecommended = list => list.filter(p => p.match.matched.length > 0);
+
+async function viewLanding() {
+  const [stats, projects, recs] = await Promise.all([api('/stats'), api('/projects'), getRecs()]);
+  const top = onlyRecommended(recs).slice(0, 3);
+  const volunteer = S.user && S.user.role === 'volunteer';
+  const cta = S.user
+    ? `<a class="btn btn-lg light" href="#/dashboard">Go to my dashboard</a>`
+    : `<a class="btn btn-lg light" href="#/register">Start volunteering</a><a class="btn btn-lg ghost" href="#/register">Post a project</a>`;
+  $app.innerHTML = `
+  <section class="hero2"><div class="hero-in">
+    <span class="pill">🌍 Aligned with the UN's 17 Global Goals</span>
+    <h1>Your skills. Your time.<br>The world's goals.</h1>
+    <p>GoalMakers matches volunteers with projects that need exactly what you know and when you're free — then tracks your tasks and certifies your impact.</p>
+    <div class="row hero-cta">${cta}</div>
+    <div class="stat-strip"><div><b>${stats.volunteers}</b><span>volunteers</span></div><div><b>${stats.projects}</b><span>projects</span></div>
+      <div><b>${Math.round(stats.hours)}</b><span>verified hours</span></div><div><b>${stats.certificates}</b><span>certificates issued</span></div></div>
+  </div></section>
+
+  <section class="section"><div class="sec-head"><h2>How it works</h2><p class="muted">From sign-up to certificate in four steps.</p></div>
+    <div class="steps">
+      ${[['1', '👤', 'Build your profile', 'List your skills and mark the hours you are free each week.'],
+        ['2', '🎯', 'Get matched', 'We rank projects by skill fit, availability overlap and location.'],
+        ['3', '✅', 'Do the work', 'Join the team, pick up tasks and log your hours.'],
+        ['4', '🏅', 'Earn a certificate', 'Organizers verify your hours and issue a shareable certificate.']]
+        .map(([n, i, t, d]) => `<div class="step"><div class="step-n">${i}</div><h3>${n}. ${t}</h3><p class="muted">${d}</p></div>`).join('')}
+    </div></section>
+
+  <section class="section"><div class="sec-head"><h2>Pick a goal that matters to you</h2><p class="muted">Browse projects by Sustainable Development Goal.</p></div>
+    <div class="sdg-grid">${S.meta.sdgs.map(g => `<a class="sdg-tile" style="background:${g.color}" href="#/projects?sdg=${g.id}"><b>${g.id}</b><span>${esc(g.name)}</span><small>${stats.by_sdg[g.id] || 0} project${stats.by_sdg[g.id] === 1 ? '' : 's'}</small></a>`).join('')}</div></section>
+
+  <section class="section"><div class="row between sec-head"><div>
+    <h2>${volunteer ? '⭐ Recommended for you' : 'Latest projects'}</h2>
+    <p class="muted">${volunteer ? 'Ranked by how well your skills, availability and location fit.' : 'Fresh opportunities looking for volunteers.'}</p></div>
+    <a class="btn secondary" href="#/projects">View all projects →</a></div>
+    ${volunteer && !top.length ? '<div class="card">👉 <a href="#/profile">Add your skills</a> to your profile and we\'ll recommend projects that fit them.</div>' : ''}
+    <div class="grid">${(volunteer ? top : projects.slice(0, 3)).map(projectCard).join('')}</div></section>
+
+  <section class="section features">
+    ${[['🧠', 'Smart matching', 'Transparent scores show exactly why a project fits you.'], ['🕒', 'Fits your schedule', 'Weekly availability grid, in UTC, so global teams can line up.'],
+      ['🔒', 'Verified contributions', 'Only hours approved by the organizer count toward certificates.'], ['🔗', 'Shareable proof', 'Every certificate has a public verification code.']]
+      .map(([i, t, d]) => `<div class="feat"><span class="feat-i">${i}</span><div><h3>${t}</h3><p class="muted">${d}</p></div></div>`).join('')}</section>
+
+  <section class="cta-band"><h2>Ready to make a difference?</h2><p>Join in minutes. Free for volunteers and organizations.</p>
+    <div class="row" style="justify-content:center">${cta}</div></section>`;
+}
+
+// ----- browse projects -----
+async function viewHome() {
+  let sdg = +S.query.get('sdg') || 0, q = '';
+  const [projects, recs, stats] = await Promise.all([api(`/projects?sdg=${sdg}`), getRecs(), api('/stats')]);
+  const byId = new Map(recs.map(r => [r.id, r]));
+  // Volunteers: attach match info and list best matches first.
+  const decorate = list => !recs.length ? list : list.map(p => ({ ...p, match: byId.get(p.id)?.match, application_status: byId.get(p.id)?.application_status }))
+    .sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1));
+  $app.innerHTML = `<div class="page-head"><h1>Browse projects</h1><p class="muted">${recs.length ? 'Sorted by best match for your skills.' : 'Find a project that fits your skills and your calendar.'}</p></div>
+    <div class="row"><input type="text" id="q" placeholder="Search by title, organization or keyword…" style="max-width:420px" aria-label="Search projects"></div>
+    <div class="chips" id="chips"></div><div class="small muted" id="count"></div><div class="grid" id="list"></div>`;
+  $('#chips').innerHTML = `<button class="chip all ${sdg ? '' : 'on'}" data-s="0">All</button>` +
+    S.meta.sdgs.map(g => `<button class="chip ${g.id === sdg ? 'on' : ''}" data-s="${g.id}" style="background:${g.color}" title="${esc(g.name)}">${g.id}. ${esc(g.name.split(' ').slice(0, 2).join(' '))} · ${stats.by_sdg[g.id] || 0}</button>`).join('');
+  const draw = raw => {
+    const list = decorate(raw);
+    $('#count').textContent = `${list.length} project${list.length === 1 ? '' : 's'}`;
+    $('#list').innerHTML = list.length ? list.map(projectCard).join('')
+      : `<div class="card empty">😕 No projects found${q ? ` for “${esc(q)}”` : sdg ? ' for this goal yet' : ''}.<br>
+          <span class="muted small">Try another goal or keyword${sdg ? ', or ask an organizer to post one for this goal' : ''}.</span><br><br>
+          <button class="btn secondary sm" id="show-all">Show all projects</button></div>`;
+    const sa = $('#show-all'); if (sa) sa.onclick = () => { sdg = 0; q = ''; $('#q').value = ''; $$('.chip').forEach(c => c.classList.toggle('on', c.dataset.s === '0')); run(load); };
+  };
+  const load = async () => draw(await api(`/projects?sdg=${sdg}&q=${encodeURIComponent(q)}`));
+  draw(projects);
+  $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; sdg = +b.dataset.s; $$('.chip').forEach(c => c.classList.toggle('on', c === b)); run(load); };
+  let t; $('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value; run(load); }, 250); };
+}
+
+const OAUTH_ICONS = {"linkedin": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#0A66C2\"/><path fill=\"#fff\" d=\"M6.9 9.5H4.2V19h2.7V9.5zM5.5 5a1.6 1.6 0 100 3.2A1.6 1.6 0 005.500 5zM19.800 13.600c0-2.600-1.400-4.300-3.600-4.300-1.200 0-2 .6-2.400 1.200V9.500h-2.700V19h2.700v-5.100c0-1.300.6-2.100 1.700-2.100 1 0 1.600.7 1.600 2.100V19h2.700v-5.400z\"/></svg>", "google": "<svg viewBox=\"0 0 48 48\" width=\"18\" height=\"18\"><path fill=\"#EA4335\" d=\"M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z\"/><path fill=\"#4285F4\" d=\"M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z\"/><path fill=\"#FBBC05\" d=\"M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z\"/><path fill=\"#34A853\" d=\"M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.400 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z\"/></svg>", "github": "<svg viewBox=\"0 0 16 16\" width=\"18\" height=\"18\" fill=\"#1b2430\"><path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z\"/></svg>", "microsoft": "<svg viewBox=\"0 0 21 21\" width=\"18\" height=\"18\"><rect x=\"1\" y=\"1\" width=\"9\" height=\"9\" fill=\"#f25022\"/><rect x=\"11\" y=\"1\" width=\"9\" height=\"9\" fill=\"#7fba00\"/><rect x=\"1\" y=\"11\" width=\"9\" height=\"9\" fill=\"#00a4ef\"/><rect x=\"11\" y=\"11\" width=\"9\" height=\"9\" fill=\"#ffb900\"/></svg>"};
+
+// Social sign-in: asks the server which providers are configured, then redirects to the provider.
+let oauthProviders = null;
+async function startOAuth(id) {
+  try {
+    oauthProviders ||= await api('/auth/oauth/providers');
+    const p = oauthProviders.find(x => x.id === id);
+    if (!p || !p.enabled) { ReactToast.show(`${p ? p.label : id} sign-in isn't set up yet. Add its CLIENT_ID and CLIENT_SECRET to .env (see README).`, 'info', 7000); return; }
+    const role = $('#role') ? $('#role').value : 'volunteer';
+    location.href = `/api/auth/oauth/${id}/start?role=${role}`;
+  } catch (e) { ReactToast.show(e.message, 'error'); }
+}
+
+// Landing page after the provider redirects back: swap the one-time code for a session.
+async function viewOAuth() {
+  $app.innerHTML = '<div class="card" style="max-width:420px;margin:3rem auto;text-align:center">Signing you in…</div>';
+  try {
+    const r = await api('/auth/oauth/exchange', 'POST', { code: S.query.get('code') });
+    setAuth(r.token, r.user);
+    ReactToast.show(`Login successful — welcome${r.isNew ? '' : ' back'}, ${r.user.name.split(' ')[0]}!`, 'success', 4500);
+    location.hash = r.isNew && r.user.role === 'volunteer' ? '#/profile' : '#/dashboard';
+  } catch (e) { ReactToast.show(e.message, 'error', 5000); location.hash = '#/login'; }
+}
+
+function authForm(kind) {
+  const reg = kind === 'register';
+  if (S.query.get('oauth_error')) { ReactToast.show(S.query.get('oauth_error'), 'error', 6000); history.replaceState(null, '', '#/' + kind); }
+  $app.innerHTML = `<div class="auth"><aside class="auth-side"><h2>${reg ? 'Join a global community of changemakers' : 'Welcome back'}</h2>
+    <ul><li>🎯 Matched to projects by skills &amp; availability</li><li>✅ Track tasks and hours in one place</li><li>🏅 Earn verifiable contribution certificates</li></ul></aside>
+    <form class="card stack auth-form" id="f"><h2>${reg ? 'Create your account' : 'Log in to GoalMakers'}</h2>
+    ${reg ? `<div><label for="name">Full name</label><input type="text" id="name" required maxlength="100"></div>
+      <div><label for="role">I want to…</label><select id="role"><option value="volunteer">Volunteer my skills</option><option value="organizer">Post projects (organization)</option></select></div>` : ''}
+    <div><label for="email">Email</label><input type="email" id="email" required></div>
+    <div><label for="pw">Password ${reg ? '(8+ characters)' : ''}</label><input type="password" id="pw" required minlength="${reg ? 8 : 1}"></div>
+    <button class="btn" type="submit">${reg ? 'Create account' : 'Log in'}</button>
+    <div class="or"><span>or continue with</span></div>
+    <div class="oauth-row">${['google', 'github', 'linkedin', 'microsoft'].map(id => `<button type="button" class="oauth-btn" data-oauth="${id}">${OAUTH_ICONS[id]}<span>${id[0].toUpperCase() + id.slice(1)}</span></button>`).join('')}</div>
+    <p class="small muted">${reg ? 'Have an account? <a href="#/login">Log in</a>' : 'New here? <a href="#/register">Join</a><br>Demo: volunteer@demo.org or organizer@demo.org / demo1234'}</p></form></div>`;
+  $$('[data-oauth]').forEach(b => (b.onclick = () => startOAuth(b.dataset.oauth)));
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#f button[type=submit]'); btn.disabled = true;
+    try {
+      const body = { email: $('#email').value, password: $('#pw').value };
+      if (reg) { body.name = $('#name').value; body.role = $('#role').value; }
+      const r = await api(`/auth/${kind}`, 'POST', body);
+      setAuth(r.token, r.user);
+      ReactToast.show(reg ? `Welcome to GoalMakers, ${r.user.name.split(' ')[0]}! 🎉` : `Login successful — welcome back, ${r.user.name.split(' ')[0]}!`, 'success', 4500);
+      location.hash = reg && r.user.role === 'volunteer' ? '#/profile' : '#/dashboard';
+    } catch (err) {
+      ReactToast.show(err.message, 'error', 5000);   // e.g. "Incorrect email or password."
+      btn.disabled = false;
+    }
+  };
+}
+function viewLogin() { return authForm('login'); }
+function viewRegister() { return authForm('register'); }
+
+// ----- dashboards -----
+async function viewDashboard() {
+  needLogin();
+  return S.user.role === 'volunteer' ? volunteerDashboard() : organizerDashboard();
+}
+
+async function volunteerDashboard() {
+  const tabs = ['Matches', 'Applications', 'My tasks', 'Certificates'];
+  api('/me/applications').then(a => { const n = a.filter(x => x.status === 'pending').length; if (n) $$('#tabs button')[1].innerHTML = `Applications <span class="status pending">${n} pending</span>`; }).catch(() => {});
+  let tab = 0;
+  $app.innerHTML = `<h1>Welcome, ${esc(S.user.name.split(' ')[0])}</h1><div class="tabs" id="tabs">${tabs.map((t, i) => `<button data-t="${i}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+  const panes = [async () => {
+    const [m, me] = await Promise.all([api('/matches/projects'), api('/me')]);
+    const empty = !me.profile.skills.length;
+    const rec = onlyRecommended(m), other = m.filter(p => !p.match.matched.length);
+    const section = (title, sub, list) => list.length ? `<h2 style="margin-top:1rem">${title}</h2><p class="muted small">${sub}</p><div class="grid">${list.map(projectCard).join('')}</div>` : '';
+    return (empty ? '<div class="card">👉 <a href="#/profile">Add your skills and availability</a> and we\'ll recommend projects that fit them.</div>'
+      : `<div class="card">Your skills: ${me.profile.skills.map(s => `<span class="tag req">${esc(s.name)}</span>`).join('')} <a class="small" href="#/profile">Edit</a></div>`) +
+      section('⭐ Recommended for you', 'Projects that need your skills, best match first.', rec) +
+      section('Other open projects', "These don't need any of your listed skills yet.", other);
+  }, async () => {
+    const a = await api('/me/applications');
+    return a.length ? `<div class="card table-wrap"><table><tr><th>Project</th><th>Match</th><th>Status</th><th>Applied</th><th></th></tr>${a.map(x =>
+      `<tr><td><a href="#/project/${x.project_id}">${esc(x.title)}</a></td><td>${x.match_score}%</td><td>${statusTag(x.status)}</td><td>${fmtDate(x.created_at)}</td><td>${x.status === 'pending' ? `<button class="btn secondary sm" data-remind="${x.id}">Remind organizer</button>` : ''}</td></tr>`).join('')}</table></div>`
+      : '<p class="muted">You haven\'t applied to any projects yet.</p>';
+  }, async () => {
+    const t = await api('/me/tasks');
+    return t.length ? t.map(taskCard).join('') : '<p class="muted">No tasks yet. Once an organizer accepts you onto a project, tasks assigned to you appear here.</p>';
+  }, async () => {
+    const c = await api('/me/certificates');
+    return c.length ? '<div class="grid">' + c.map(x => `<div class="card"><span class="badge" style="background:${esc(x.sdg_color)}">Certificate</span>
+      <h3>${esc(x.project_title)}</h3><p>${hrs(x.hours)} · ${x.tasks_done} tasks · ${fmtDate(x.issued_at)}</p>
+      <a class="btn sm" href="#/certificate/${esc(x.code)}">View / print</a></div>`).join('') + '</div>'
+      : '<p class="muted">Complete verified tasks and organizers can issue you a contribution certificate.</p>';
+  }];
+  const show = async i => {
+    tab = i; $$('#tabs button').forEach((b, k) => b.classList.toggle('on', k === i));
+    $('#pane').innerHTML = await panes[i]();
+  };
+  wireTasks($('#pane'), () => show(tab)); // wired once; pane element persists across tabs
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) run(() => show(+b.dataset.t)); };
+  await show(0);
+}
+
+async function organizerDashboard() {
+  const list = await api('/me/projects');
+  $app.innerHTML = `<div class="row between"><h1>Your projects</h1><a class="btn" href="#/project-new">+ New project</a></div>` +
+    (list.length ? '<div class="grid">' + list.map(p => `<div class="card"><div class="row between">${sdgBadge(p)}${statusTag(p.status)}</div>
+      <h3><a href="#/project/${p.id}">${esc(p.title)}</a></h3>
+      <div class="muted small">${p.pending} pending · ${p.members} team · ${p.tasks} tasks</div></div>`).join('') + '</div>'
+      : '<p class="muted">You haven\'t posted a project yet.</p>');
+}
+
+// ----- tasks UI (shared) -----
+function taskCard(t, opts = {}) {
+  const mine = S.user && t.assignee_id === S.user.id;
+  const owner = opts.owner;
+  return `<div class="card" data-task="${t.id}"><div class="row between"><div><strong>${esc(t.title)}</strong>
+    ${opts.showProject !== false && t.project_title ? `<div class="muted small">${esc(t.project_title)}</div>` : ''}
+    ${t.description ? `<div class="small muted">${esc(t.description)}</div>` : ''}
+    <div class="small">${(t.assignee_name || (mine && S.user.name)) ? '👤 ' + esc(t.assignee_name || S.user.name) : '<em class="muted">Unassigned</em>'} · est ${hrs(t.est_hours)} · logged ${hrs(t.logged_hours)}
+    ${t.verified ? '· <span class="status accepted">✔ verified</span>' : ''}</div>
+    ${t.github_url || t.has_file ? `<div class="small" style="margin-top:.3rem">${t.github_url ? `<a href="${esc(t.github_url)}" target="_blank" rel="noopener noreferrer">🔗 GitHub</a>` : ''}
+      ${t.has_file ? `<button class="linkbtn" data-act="dl">📎 ${esc(t.file_name)}</button>` : ''}</div>` : ''}</div>${statusTag(t.status)}</div>
+    ${mine && !owner ? `<details class="submit-box" ${t.github_url ? '' : 'open'}><summary>Submit work</summary>
+      <label>GitHub link <span class="req-star">(required)</span></label><input type="text" data-f="github" required placeholder="https://github.com/you/repo" value="${esc(t.github_url)}">
+      <label style="margin-top:.5rem">File <span class="muted small">(optional — pdf, docx, xlsx, pptx, zip, images… up to 10 MB)</span></label>
+      <input type="file" data-f="file">
+      <div class="row" style="margin-top:.5rem"><button class="btn sm" data-act="submit">Save submission</button>
+      ${t.has_file ? '<button class="btn danger sm" data-act="rmfile">Remove file</button>' : ''}</div></details>` : ''}
+    <div class="row" style="margin-top:.5rem">
+    ${!t.assignee_id && opts.canClaim ? '<button class="btn sm" data-act="claim">Claim</button>' : ''}
+    ${owner && t.assignee_id ? `<select data-act="status" aria-label="Status">${['todo', 'in_progress', 'done'].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s.replace('_', ' ')}</option>`).join('')}</select>
+      <input type="number" data-act="hours" min="0" step="0.5" value="${t.logged_hours}" style="width:90px" aria-label="Hours logged"> <span class="small muted">hours</span>
+      <button class="btn secondary sm" data-act="save">Save</button>` : ''}
+    ${mine && !owner && t.status !== 'done' ? `<button class="btn sm" data-act="markdone" ${t.github_url ? '' : 'disabled title="Add your GitHub link first"'}>✔ Mark as done</button>${t.github_url ? '' : '<span class="small muted">Add your GitHub link above to finish this task</span>'}` : ''}
+    ${mine && !owner && t.status === 'done' && !t.verified ? '<span class="small muted">Done — waiting for the organizer to verify</span>' : ''}
+    ${owner && t.status === 'done' ? `<button class="btn sm" data-act="verify" data-v="${t.verified ? 0 : 1}">${t.verified ? 'Unverify' : 'Verify hours'}</button>` : ''}
+    ${owner ? '<button class="btn danger sm" data-act="del">Delete</button>' : ''}</div></div>`;
+}
+function wireTasks(root, refresh) {
+  root.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const card = btn.closest('[data-task]'), id = card.dataset.task, act = btn.dataset.act;
+    run(async () => {
+      if (act === 'claim') await api(`/tasks/${id}`, 'PUT', { claim: true });
+      if (act === 'save') await api(`/tasks/${id}`, 'PUT', { status: $('[data-act=status]', card).value, logged_hours: +$('[data-act=hours]', card).value });
+      if (act === 'dl') {
+        const r = await fetch(`/api/tasks/${id}/file`, { headers: { Authorization: 'Bearer ' + S.token } });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Download failed');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = btn.textContent.replace('📎', '').trim(); a.click(); URL.revokeObjectURL(a.href);
+        return;
+      }
+      if (act === 'rmfile') { await api(`/tasks/${id}/file`, 'DELETE'); }
+      if (act === 'submit') {
+        const url = $('[data-f=github]', card).value.trim(), f = $('[data-f=file]', card).files[0];
+        if (!url) throw new Error('Please enter your GitHub link (required).');
+        if (f && f.size > 10 * 1024 * 1024) throw new Error('File too large (max 10 MB).');
+        await api(`/tasks/${id}/submission`, 'PUT', { github_url: url });
+        if (f) {
+          const r = await fetch(`/api/tasks/${id}/file`, { method: 'POST', headers: { Authorization: 'Bearer ' + S.token, 'X-Filename': encodeURIComponent(f.name), 'Content-Type': 'application/octet-stream' }, body: f });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Upload failed');
+        }
+        toast('Submission saved — organizer notified'); await refresh(); return;
+      }
+      if (act === 'markdone') { await api(`/tasks/${id}`, 'PUT', { status: 'done' }); toast('Marked as done — organizer notified'); await refresh(); return; }
+      if (act === 'reqver') { await api(`/tasks/${id}/request-verification`, 'POST'); toast('Organizer notified'); return; }
+      if (act === 'verify') await api(`/tasks/${id}`, 'PUT', { verified: btn.dataset.v === '1' });
+      if (act === 'del') { if (!confirm('Delete this task?')) return; await api(`/tasks/${id}`, 'DELETE'); }
+      toast('Updated'); await refresh();
+    });
+  });
+}
+
+// ----- volunteer profile -----
+async function viewProfile() {
+  needLogin('volunteer');
+  const { profile: p } = await api('/me');
+  const sk = skillPicker(p.skills, true), grid = slotGrid(p.availability);
+  $app.innerHTML = `<h1>My volunteer profile</h1><form id="f" class="stack">
+    <div class="card two"><div><label for="name">Name</label><input type="text" id="name" value="${esc(S.user.name)}" maxlength="100" required></div>
+    <div><label for="country">Country</label><input type="text" id="country" value="${esc(p.country)}" maxlength="80"></div>
+    <div><label for="hpw">Hours I can give per week</label><input type="number" id="hpw" min="1" max="80" value="${p.hours_per_week}"></div>
+    <div><label class="check" style="margin-top:1.6rem"><input type="checkbox" id="remote" ${p.remote_ok ? 'checked' : ''}> I'm happy to volunteer remotely</label></div>
+    <div style="grid-column:1/-1"><label for="bio">About me</label><textarea id="bio" maxlength="1000">${esc(p.bio)}</textarea></div></div>
+    <div class="card"><h2>Skills</h2><p class="muted small">Tick what you can offer and set your level.</p><div id="sk"></div></div>
+    <div class="card"><h2>Weekly availability <span class="muted small">(UTC)</span></h2><p class="muted small">Click or drag to mark the hours you're usually free.</p><div id="grid"></div></div>
+    <button class="btn" type="submit">Save profile</button></form>`;
+  $('#sk').append(sk.el); $('#grid').append(grid.el);
+  $('#f').onsubmit = e => { e.preventDefault(); run(async () => {
+    await api('/me/profile', 'PUT', { name: $('#name').value, country: $('#country').value, hours_per_week: +$('#hpw').value,
+      remote_ok: $('#remote').checked, bio: $('#bio').value, skills: sk.get(), availability: grid.get() });
+    S.user.name = $('#name').value; setAuth(S.token, S.user);
+    toast('Profile saved'); location.hash = '#/dashboard';
+  }); };
+}
+
+// ----- project form (create / edit) -----
+async function viewProjectForm(id) {
+  needLogin('organizer');
+  const p = id ? await api('/projects/' + id) : { title: '', organization: '', description: '', sdg_id: 1, country: '', remote: 1, hours_per_week: 4, skills: [], slots: [], status: 'open' };
+  if (id && !p.is_owner) throw new Error('You do not manage this project.');
+  const sk = skillPicker(p.skills, true, true), grid = slotGrid(p.slots);
+  $app.innerHTML = `<h1>${id ? 'Edit' : 'New'} project</h1><form id="f" class="stack"><div class="card two">
+    <div style="grid-column:1/-1"><label for="title">Title</label><input type="text" id="title" required maxlength="150" value="${esc(p.title)}"></div>
+    <div><label for="org">Organization</label><input type="text" id="org" maxlength="150" value="${esc(p.organization)}"></div>
+    <div><label for="sdg">Sustainable Development Goal</label><select id="sdg">${S.meta.sdgs.map(g => `<option value="${g.id}" ${g.id === p.sdg_id ? 'selected' : ''}>${g.id}. ${esc(g.name)}</option>`).join('')}</select></div>
+    <div><label for="country">Country</label><input type="text" id="country" maxlength="80" value="${esc(p.country)}"></div>
+    <div><label for="hpw">Hours needed per volunteer / week</label><input type="number" id="hpw" min="1" max="80" value="${p.hours_per_week}"></div>
+    <div><label class="check"><input type="checkbox" id="remote" ${p.remote ? 'checked' : ''}> Can be done remotely</label></div>
+    ${id ? `<div><label for="status">Status</label><select id="status"><option value="open" ${p.status === 'open' ? 'selected' : ''}>Open</option><option value="closed" ${p.status === 'closed' ? 'selected' : ''}>Closed</option></select></div>` : ''}
+    <div style="grid-column:1/-1"><label for="desc">Description</label><textarea id="desc" required maxlength="4000">${esc(p.description)}</textarea></div></div>
+    <div class="card"><h2>Skills needed</h2><div id="sk"></div></div>
+    <div class="card"><h2>Preferred time slots <span class="muted small">(UTC, optional)</span></h2><div id="grid"></div></div>
+    <button class="btn" type="submit">${id ? 'Save changes' : 'Publish project'}</button></form>`;
+  $('#sk').append(sk.el); $('#grid').append(grid.el);
+  $('#f').onsubmit = e => { e.preventDefault(); run(async () => {
+    const body = { title: $('#title').value, organization: $('#org').value, sdg_id: +$('#sdg').value, country: $('#country').value,
+      hours_per_week: +$('#hpw').value, remote: $('#remote').checked, description: $('#desc').value, skills: sk.get(), slots: grid.get(), status: id ? $('#status').value : 'open' };
+    const r = id ? await api('/projects/' + id, 'PUT', body) : await api('/projects', 'POST', body);
+    toast('Saved'); location.hash = '#/project/' + (id || r.id);
+  }); };
+}
+
+// ----- project detail -----
+async function viewProject(id) {
+  const p = await api('/projects/' + id);
+  const slotText = p.slots.length ? p.slots.map(s => `${DAYS[s.day]} ${s.start_hour}:00–${s.end_hour}:00`).join(', ') : 'Flexible';
+  const head = `<a href="#/projects" class="small">← All projects</a><div class="card" style="margin-top:.5rem">${sdgBadge(p)} ${p.status === 'closed' ? statusTag('declined') : ''}
+    <h1>${esc(p.title)}</h1><div class="muted">${esc(p.organization)} · by ${esc(p.organizer_name)} · ${p.remote ? 'Remote' : 'On-site'}${p.country ? ' · ' + esc(p.country) : ''}</div>
+    <p style="white-space:pre-wrap">${esc(p.description)}</p><div>${skillTags(p.skills)}</div>
+    <p class="small"><strong>Time needed:</strong> ${p.hours_per_week} h/week · <strong>Preferred slots (UTC):</strong> ${esc(slotText)}</p>
+    <p class="small"><strong>Progress:</strong> ${p.progress.done}/${p.progress.total} tasks done · ${hrs(p.progress.hours)} verified · ${p.members.length} volunteers</p>
+    ${p.is_owner ? `<a class="btn secondary sm" href="#/project-edit/${p.id}">Edit project</a>` : ''}</div>`;
+
+  if (p.is_owner) return ownerProject(p, head);
+
+  let side = '';
+  if (!S.user) side = '<div class="card"><a class="btn" href="#/login">Log in to apply</a></div>';
+  else if (S.user.role === 'volunteer') {
+    side = matchBox(p.match) + (p.my_application ? `<div class="card">Your application: ${statusTag(p.my_application.status)}<p class="small muted" style="margin:.4rem 0 0">${{ pending: 'Waiting for the organizer to review it. You\'ll see the result here and under Dashboard → Applications.', accepted: 'You\'re on the team! Tasks assigned to you appear under Dashboard → My tasks.', declined: 'The organizer did not accept this application. Browse other projects that fit your skills.' }[p.my_application.status]}</p>${p.my_application.status === 'pending' ? `<button class="btn secondary sm" style="margin-top:.6rem" data-remind="${p.my_application.id}">⏰ Remind organizer</button>` : ''}</div>`
+      : p.status === 'open' ? `<form class="card stack" id="apply"><label for="msg">Why are you a good fit?</label><textarea id="msg" maxlength="1000"></textarea><button class="btn">Apply with ${p.match.score}% match</button></form>` : '');
+  }
+  $app.innerHTML = head + side + (p.is_member ? '<h2>Team tasks</h2><div id="tasks"></div>' : '');
+  const ap = $('#apply'); if (ap) ap.onsubmit = e => { e.preventDefault(); run(async () => { await api(`/projects/${id}/apply`, 'POST', { message: $('#msg').value }); toast('Application sent!'); route(); }); };
+  if (p.is_member) {
+    const draw = async () => { const t = await api(`/projects/${id}/tasks`); $('#tasks').innerHTML = t.map(x => taskCard(x, { showProject: false, canClaim: true })).join('') || '<p class="muted">No tasks yet.</p>'; };
+    await draw(); wireTasks($('#tasks'), draw);
+  }
+}
+
+async function ownerProject(p, head) {
+  const id = p.id; let tab = 0;
+  const tabs = ['Applications', 'Suggested volunteers', 'Tasks', 'Team & certificates'];
+  $app.innerHTML = head + `<div class="tabs" id="tabs">${tabs.map((t, i) => `<button data-t="${i}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+  const panes = [async () => {
+    const a = await api(`/projects/${id}/applications`);
+    return a.length ? a.map(x => `<div class="card"><div class="row between"><div><strong>${esc(x.name)}</strong> <span class="score" style="font-size:1rem">${x.match_score}% match</span><br>
+      <span class="small muted">${esc(x.message) || 'No message'}</span></div><div class="row">${statusTag(x.status)}
+      ${x.status === 'pending' ? `<button class="btn sm" data-app="${x.id}" data-s="accepted">Accept</button><button class="btn danger sm" data-app="${x.id}" data-s="declined">Decline</button>` : ''}</div></div></div>`).join('')
+      : '<p class="muted">No applications yet.</p>';
+  }, async () => {
+    const v = await api(`/projects/${id}/matches`);
+    return '<div class="grid">' + v.map(x => `<div class="card"><div class="row between"><strong>${esc(x.name)}</strong>${scorePill(x.match)}</div>
+      <div class="small muted">${esc(x.country) || 'Anywhere'} · ${x.hours_per_week} h/week</div>
+      <div>${x.match.matched.map(n => `<span class="tag req">✓ ${esc(n)}</span>`).join('')}</div>${x.application_status ? statusTag(x.application_status) : ''}</div>`).join('') + '</div>';
+  }, async () => {
+    const [t, a] = await Promise.all([api(`/projects/${id}/tasks`), api(`/projects/${id}/applications`)]);
+    const team = a.filter(x => x.status === 'accepted');
+    return `<form class="card two" id="newtask"><div><label for="tt">New task</label><input type="text" id="tt" required maxlength="150"></div>
+      <div><label for="ta">Assign to</label><select id="ta"><option value="">Unassigned</option>${team.map(m => `<option value="${m.user_id}">${esc(m.name)}</option>`).join('')}</select></div>
+      <div><label for="te">Estimated hours</label><input type="number" id="te" min="0.5" step="0.5" value="2"></div>
+      <div><label for="td">Description</label><input type="text" id="td" maxlength="1000"></div><div><button class="btn">Add task</button></div></form>` +
+      (t.map(x => taskCard(x, { owner: true, showProject: false })).join('') || '<p class="muted">No tasks yet.</p>');
+  }, async () => {
+    const c = await api(`/projects/${id}/contributions`);
+    return c.length ? `<div class="card table-wrap"><table><tr><th>Volunteer</th><th>Verified tasks</th><th>Verified hours</th><th>Certificate</th></tr>${c.map(x => `<tr><td>${esc(x.name)}</td><td>${x.tasks_done}</td><td>${hrs(x.hours)}</td>
+      <td>${x.certificate ? `<a href="#/certificate/${esc(x.certificate.code)}">${esc(x.certificate.code)}</a> ` : ''}
+      <button class="btn sm ${x.certificate ? 'secondary' : ''}" data-cert="${x.id}" ${x.tasks_done ? '' : 'disabled'}>${x.certificate ? 'Refresh hours' : 'Issue certificate'}</button></td></tr>`).join('')}</table></div>
+      <p class="small muted">Only tasks marked done <em>and</em> verified by you count toward certificates.</p>` : '<p class="muted">Accept volunteers to build your team.</p>';
+  }];
+  const show = async i => {
+    tab = i; $$('#tabs button').forEach((b, k) => b.classList.toggle('on', k === i));
+    $('#pane').innerHTML = await panes[i]();
+    const nt = $('#newtask'); if (nt) nt.onsubmit = e => { e.preventDefault(); run(async () => {
+      await api(`/projects/${id}/tasks`, 'POST', { title: $('#tt').value, assignee_id: $('#ta').value || null, est_hours: +$('#te').value, description: $('#td').value }); show(tab); }); };
+  };
+  wireTasks($('#pane'), () => show(tab));
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) run(() => show(+b.dataset.t)); };
+  $('#pane').onclick = e => {
+    const a = e.target.closest('[data-app]'), c = e.target.closest('[data-cert]');
+    if (a) run(async () => { await api(`/applications/${a.dataset.app}`, 'PUT', { status: a.dataset.s }); toast('Updated'); show(tab); });
+    if (c) run(async () => { const r = await api(`/projects/${id}/certificates`, 'POST', { user_id: +c.dataset.cert }); toast(r.updated ? 'Certificate updated' : 'Certificate issued'); show(tab); });
+  };
+  await show(0);
+}
+
+// ----- certificates -----
+async function viewCertificate(code) {
+  const c = await api('/certificates/' + encodeURIComponent(code));
+  $app.innerHTML = `<div class="row no-print" style="justify-content:center"><button class="btn" onclick="window.print()">🖨 Print / save as PDF</button></div>
+    <div class="cert"><div class="sdgbar" style="background:${esc(c.sdg_color)}"></div><h1>Certificate of Contribution</h1>
+    <p>This certifies that</p><div class="name">${esc(c.volunteer_name)}</div>
+    <p>volunteered <strong>${hrs(c.hours)}</strong> across <strong>${c.tasks_done}</strong> verified task${c.tasks_done === 1 ? '' : 's'} on</p>
+    <h2>${esc(c.project_title)}</h2><p>${esc(c.organization)}<br><span class="badge" style="background:${esc(c.sdg_color)}">SDG ${c.sdg_id} · ${esc(c.sdg_name)}</span></p>
+    <p>Issued ${fmtDate(c.issued_at)}</p>
+    <div class="sig"><div>${esc(c.organizer_name)}<br><span class="small muted">Project organizer</span></div><div>GoalMakers<br><span class="small muted">Verified platform record</span></div></div>
+    <p class="code">Verification code: ${esc(c.code)}<br>Verify at ${esc(location.origin)}/#/certificate/${esc(c.code)}</p></div>`;
+}
+
+function viewVerify() {
+  $app.innerHTML = `<form class="card stack" id="f" style="max-width:420px;margin:2rem auto"><h2>Verify a certificate</h2>
+    <div><label for="code">Verification code</label><input type="text" id="code" placeholder="SDG-XXXXXXXXXX" required></div><button class="btn">Verify</button></form>`;
+  $('#f').onsubmit = e => { e.preventDefault(); location.hash = '#/certificate/' + encodeURIComponent($('#code').value.trim()); };
+}
+
+// ---------- boot ----------
+(async function init() {
+  renderNav(); startNotifs();
+  S.meta = await api('/meta');
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
